@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>บันทึกการใช้รถ กฟภ. (PEA Fleet Log)</title>
+  <style>
+    :root {
+      --pea-purple: #6a1b9a;
+      --pea-purple-dark: #4a148c;
+      --pea-purple-light: #f3e5f5;
+      --pea-gold: #fbc02d;
+      --pea-gold-dark: #f57f17;
+      --bg: #f6f4f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", "Sarabun", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 32px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--pea-purple), var(--pea-purple-dark));
+      color: #fff;
+      padding: 16px 16px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(74, 20, 140, 0.25);
+    }
+
+    .header-row {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--pea-gold);
+      color: var(--pea-purple-dark);
+      font-weight: 800;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 12px;
+      opacity: 0.88;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.97);
+    }
+
+    main {
+      max-width: 560px;
+      margin: 14px auto 0;
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--pea-purple-light);
+      color: var(--pea-purple-dark);
+      border: 1px solid #e1bee7;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+      background: var(--danger);
+    }
+
+    .status-dot.ok {
+      background: var(--success);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #f3f4f6;
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 10px 8px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .segmented button.active {
+      background: #fff;
+      color: var(--pea-purple);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #374151;
+    }
+
+    .req {
+      color: var(--danger);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      font-size: 16px; /* ป้องกัน iOS auto-zoom */
+      font-family: inherit;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--pea-purple);
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .distance-box {
+      background: linear-gradient(135deg, #faf5ff, #f3e8ff);
+      border: 1.5px solid #d8b4fe;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .distance-box .lbl {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--pea-purple-dark);
+    }
+
+    .distance-box .val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--pea-purple);
+    }
+
+    .distance-box.error {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+
+    .distance-box.error .lbl,
+    .distance-box.error .val {
+      color: var(--danger);
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 50px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--pea-purple), var(--pea-purple-dark));
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(106, 27, 154, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      min-height: 44px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      background: #fafafa;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .badge-ev {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-ice {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-pending {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 16px 24px;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    pre {
+      background: #111827;
+      color: #e5e7eb;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      overflow-x: auto;
+      line-height: 1.4;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f2937;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 100;
+      display: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-row">
+      <div class="brand">
+        <div class="brand-badge">PEA</div>
+        <div>
+          <h1>บันทึกการใช้รถ กฟภ.</h1>
+          <p>รถราชการ &amp; รถยนต์ไฟฟ้า (EV)</p>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" id="openSettingsBtn">⚙️ ตั้งค่า Sheet</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="status-bar" id="connectionStatus">
+      <span><span class="status-dot" id="statusDot"></span><span id="statusText">ยังไม่ตั้งค่า Google Sheets URL</span></span>
+      <button type="button" id="quickSetupBtn" style="border:none;background:none;color:var(--pea-purple);font-weight:700;cursor:pointer;font-size:13px;">ตั้งค่า</button>
+    </div>
+
+    <form class="card" id="fleetForm">
+      <div class="segmented" role="tablist" aria-label="ประเภทรถ">
+        <button type="button" class="active" data-type="รถราชการ (น้ำมัน)">⛽ รถราชการ (น้ำมัน)</button>
+        <button type="button" data-type="รถ EV (ไฟฟ้า)">⚡ รถ EV (ไฟฟ้า)</button>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="dateInput">วันที่ <span class="req">*</span></label>
+          <input type="date" id="dateInput" required />
+        </div>
+        <div class="field">
+          <label for="timeInput">เวลาบันทึก</label>
+          <input type="time" id="timeInput" />
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="plateInput">ทะเบียนรถ <span class="req">*</span></label>
+          <input type="text" id="plateInput" list="plateSuggestions" placeholder="เช่น กข 1234" required />
+          <datalist id="plateSuggestions"></datalist>
+        </div>
+        <div class="field">
+          <label for="driverInput">ผู้ใช้รถ / พขร. <span class="req">*</span></label>
+          <input type="text" id="driverInput" placeholder="ชื่อ-สกุล" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="destinationInput">จุดหมาย / ภารกิจ <span class="req">*</span></label>
+        <input type="text" id="destinationInput" placeholder="เช่น ตรวจแก้กระแสไฟฟ้า อ.เมือง" required />
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="odoStart">ไมล์ก่อนออก (กม.) <span class="req">*</span></label>
+          <input type="number" id="odoStart" inputmode="decimal" min="0" step="0.1" placeholder="0" required />
+        </div>
+        <div class="field">
+          <label for="odoEnd">ไมล์หลังกลับ (กม.) <span class="req">*</span></label>
+          <input type="number" id="odoEnd" inputmode="decimal" min="0" step="0.1" placeholder="0" required />
+        </div>
+      </div>
+
+      <div class="distance-box" id="distanceBox">
+        <span class="lbl">ระยะทางรวมอัตโนมัติ</span>
+        <span class="val" id="distanceValue">0 กม.</span>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="energyAmount" id="energyAmountLabel">ปริมาณน้ำมัน (ลิตร)</label>
+          <input type="number" id="energyAmount" inputmode="decimal" min="0" step="0.01" placeholder="ไม่บังคับ" />
+        </div>
+        <div class="field">
+          <label for="energyCost" id="energyCostLabel">ค่าน้ำมัน (บาท)</label>
+          <input type="number" id="energyCost" inputmode="decimal" min="0" step="0.01" placeholder="ไม่บังคับ" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="noteInput">หมายเหตุ</label>
+        <textarea id="noteInput" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></textarea>
+      </div>
+
+      <button type="submit" class="btn-primary" id="submitBtn">
+        <span>💾 บันทึกข้อมูล</span>
+      </button>
+    </form>
+
+    <section class="card">
+      <div class="section-title">
+        <span>📋 ประวัติล่าสุดในเครื่อง</span>
+        <button type="button" id="clearHistoryBtn" style="border:none;background:none;color:var(--muted);font-size:12px;cursor:pointer;">ล้างประวัติ</button>
+      </div>
+      <div class="history-list" id="historyList">
+        <div style="color:var(--muted);font-size:13px;text-align:center;padding:10px 0;">ยังไม่มีรายการบันทึก</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="section-title" style="margin-bottom:14px;">
+        <span>⚙️ ตั้งค่า Google Sheets (Apps Script)</span>
+        <button type="button" id="closeSettingsBtn" style="border:none;background:none;font-size:20px;cursor:pointer;">✕</button>
+      </div>
+
+      <div class="field">
+        <label for="webAppUrlInput">Apps Script Web App URL</label>
+        <input type="url" id="webAppUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+
+      <div class="row-2" style="margin-bottom:14px;">
+        <button type="button" class="btn-primary" id="saveUrlBtn" style="min-height:44px;font-size:14px;">บันทึก URL</button>
+        <button type="button" class="btn-secondary" id="copyCodeGsBtn">📋 คัดลอก Code.gs</button>
+      </div>
+
+      <details>
+        <summary style="font-size:13px;font-weight:700;cursor:pointer;color:var(--pea-purple);margin-bottom:8px;">ดูโค้ด Code.gs และวิธีติดตั้ง</summary>
+        <ol style="font-size:12px;color:#374151;padding-left:18px;margin:6px 0 10px;">
+          <li>เปิด Google Sheets &gt; เมนู <b>ส่วนขยาย (Extensions)</b> &gt; <b>Apps Script</b></li>
+          <li>วางโค้ดด้านล่างลงในไฟล์ <code>Code.gs</code> แล้วกดบันทึก</li>
+          <li>กด <b>Deploy &gt; New deployment &gt; Web app</b></li>
+          <li>ตั้งค่า Who has access เป็น <b>Anyone (ทุกคน)</b> แล้วคัดลอก URL มาวางด้านบน</li>
+        </ol>
+        <pre id="codeGsPreview"></pre>
+      </details>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEYS = {
+      URL: 'pea_fleet_webapp_url',
+      HISTORY: 'pea_fleet_history',
+      PLATES: 'pea_fleet_plates',
+      LAST_DRIVER: 'pea_fleet_last_driver',
+      LAST_PLATE: 'pea_fleet_last_plate'
+    };
+
+    const CODE_GS_SOURCE = `function doPost(e) {
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    var data = JSON.parse(e.postData.contents);
+
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow([
+        'เวลาที่บันทึก', 'วันที่', 'เวลา', 'ประเภทรถ', 'ทะเบียนรถ',
+        'ผู้ใช้รถ', 'จุดหมาย/ภารกิจ', 'ไมล์ก่อน', 'ไมล์หลัง',
+        'ระยะทาง (กม.)', 'ปริมาณพลังงาน (ลิตร/kWh)', 'ค่าพลังงาน (บาท)', 'หมายเหตุ'
+      ]);
+    }
+
+    sheet.appendRow([
+      new Date(),
+      data.date || '',
+      data.time || '',
+      data.vehicleType || '',
+      data.plate || '',
+      data.driver || '',
+      data.destination || '',
+      Number(data.odoStart) || 0,
+      Number(data.odoEnd) || 0,
+      Number(data.distance) || 0,
+      data.energyAmount !== '' ? Number(data.energyAmount) : '',
+      data.energyCost !== '' ? Number(data.energyCost) : '',
+      data.note || ''
+    ]);
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'success' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+    // Elements
+    const form = document.getElementById('fleetForm');
+    const typeButtons = document.querySelectorAll('.segmented button');
+    const dateInput = document.getElementById('dateInput');
+    const timeInput = document.getElementById('timeInput');
+    const plateInput = document.getElementById('plateInput');
+    const plateSuggestions = document.getElementById('plateSuggestions');
+    const driverInput = document.getElementById('driverInput');
+    const destinationInput = document.getElementById('destinationInput');
+    const odoStart = document.getElementById('odoStart');
+    const odoEnd = document.getElementById('odoEnd');
+    const distanceBox = document.getElementById('distanceBox');
+    const distanceValue = document.getElementById('distanceValue');
+    const energyAmountLabel = document.getElementById('energyAmountLabel');
+    const energyCostLabel = document.getElementById('energyCostLabel');
+    const energyAmount = document.getElementById('energyAmount');
+    const energyCost = document.getElementById('energyCost');
+    const noteInput = document.getElementById('noteInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const historyList = document.getElementById('historyList');
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+
+    // Modal elements
+    const settingsModal = document.getElementById('settingsModal');
+    const webAppUrlInput = document.getElementById('webAppUrlInput');
+    const codeGsPreview = document.getElementById('codeGsPreview');
+
+    let selectedType = 'รถราชการ (น้ำมัน)';
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    function initDateTime() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      dateInput.value = `${yyyy}-${mm}-${dd}`;
+      timeInput.value = `${hh}:${min}`;
+    }
+
+    function updateConnectionStatus() {
+      const url = localStorage.getItem(STORAGE_KEYS.URL) || '';
+      if (url.startsWith('https://script.google.com/')) {
+        statusDot.classList.add('ok');
+        statusText.textContent = 'เชื่อมต่อ Google Sheets พร้อมใช้งาน';
+      } else {
+        statusDot.classList.remove('ok');
+        statusText.textContent = 'ยังไม่ตั้งค่า Google Sheets URL (บันทึกเฉพาะในเครื่อง)';
+      }
+    }
+
+    function calculateDistance() {
+      const start = parseFloat(odoStart.value);
+      const end = parseFloat(odoEnd.value);
+
+      if (isNaN(start) || isNaN(end)) {
+        distanceBox.classList.remove('error');
+        distanceValue.textContent = '0 กม.';
+        return null;
+      }
+
+      const diff = end - start;
+      if (diff < 0) {
+        distanceBox.classList.add('error');
+        distanceValue.textContent = 'ไมล์หลังน้อยกว่าไมล์ก่อน';
+        return -1;
+      }
+
+      distanceBox.classList.remove('error');
+      const formatted = Number.isInteger(diff) ? diff : diff.toFixed(1);
+      distanceValue.textContent = `${formatted} กม.`;
+      return parseFloat(formatted);
+    }
+
+    function loadSuggestions() {
+      const plates = JSON.parse(localStorage.getItem(STORAGE_KEYS.PLATES) || '[]');
+      plateSuggestions.innerHTML = plates.map(p => `<option value="${p}">`).join('');
+      const lastPlate = localStorage.getItem(STORAGE_KEYS.LAST_PLATE);
+      const lastDriver = localStorage.getItem(STORAGE_KEYS.LAST_DRIVER);
+      if (lastPlate) plateInput.value = lastPlate;
+      if (lastDriver) driverInput.value = lastDriver;
+    }
+
+    function saveSuggestion(plate, driver) {
+      const plates = JSON.parse(localStorage.getItem(STORAGE_KEYS.PLATES) || '[]');
+      if (plate && !plates.includes(plate)) {
+        plates.unshift(plate);
+        localStorage.setItem(STORAGE_KEYS.PLATES, JSON.stringify(plates.slice(0, 15)));
+      }
+      if (plate) localStorage.setItem(STORAGE_KEYS.LAST_PLATE, plate);
+      if (driver) localStorage.setItem(STORAGE_KEYS.LAST_DRIVER, driver);
+    }
+
+    function renderHistory() {
+      const items = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]');
+      if (items.length === 0) {
+        historyList.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:10px 0;">ยังไม่มีรายการบันทึก</div>';
+        return;
+      }
+
+      historyList.innerHTML = items.slice(0, 10).map(item => {
+        const isEv = item.vehicleType.includes('EV');
+        const badgeClass = isEv ? 'badge-ev' : 'badge-ice';
+        const syncBadge = item.synced ? '' : ' <span class="badge badge-pending">รอส่ง/ในเครื่อง</span>';
+        return `
+          <div class="history-item">
+            <div class="history-top">
+              <span>${item.plate} • ${item.distance} กม.</span>
+              <span><span class="badge ${badgeClass}">${isEv ? 'EV' : 'น้ำมัน'}</span>${syncBadge}</span>
+            </div>
+            <div style="color:#4b5563;">${item.date} ${item.time || ''} | ${item.driver}</div>
+            <div style="color:#6b7280;">${item.destination}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Event Listeners
+    typeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        typeButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedType = btn.dataset.type;
+
+        if (selectedType.includes('EV')) {
+          energyAmountLabel.textContent = 'พลังงานที่ชาร์จ (kWh)';
+          energyCostLabel.textContent = 'ค่าชาร์จไฟ (บาท)';
+        } else {
+          energyAmountLabel.textContent = 'ปริมาณน้ำมัน (ลิตร)';
+          energyCostLabel.textContent = 'ค่าน้ำมัน (บาท)';
+        }
+      });
+    });
+
+    odoStart.addEventListener('input', calculateDistance);
+    odoEnd.addEventListener('input', calculateDistance);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const dist = calculateDistance();
+      if (dist === null || dist < 0) {
+        showToast('กรุณาตรวจสอบเลขไมล์ให้ถูกต้อง');
+        return;
+      }
+
+      const payload = {
+        date: dateInput.value,
+        time: timeInput.value,
+        vehicleType: selectedType,
+        plate: plateInput.value.trim(),
+        driver: driverInput.value.trim(),
+        destination: destinationInput.value.trim(),
+        odoStart: odoStart.value,
+        odoEnd: odoEnd.value,
+        distance: dist,
+        energyAmount: energyAmount.value,
+        energyCost: energyCost.value,
+        note: noteInput.value.trim()
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>⏳ กำลังบันทึก...</span>';
+
+      const webAppUrl = localStorage.getItem(STORAGE_KEYS.URL) || '';
+      let synced = false;
+
+      if (webAppUrl) {
+        try {
+          await fetch(webAppUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          synced = true;
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      const history = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]');
+      history.unshift({ ...payload, synced });
+      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history.slice(0, 30)));
+
+      saveSuggestion(payload.plate, payload.driver);
+      loadSuggestions();
+      renderHistory();
+
+      // เตรียมไมล์รอบถัดไปให้อัตโนมัติ
+      odoStart.value = payload.odoEnd;
+      odoEnd.value = '';
+      destinationInput.value = '';
+      energyAmount.value = '';
+      energyCost.value = '';
+      noteInput.value = '';
+      calculateDistance();
+
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '<span>💾 บันทึกข้อมูล</span>';
+
+      showToast(synced ? 'ส่งข้อมูลเข้า Google Sheets แล้ว' : 'บันทึกข้อมูลในเครื่องแล้ว');
+    });
+
+    // Settings Modal
+    function openSettings() {
+      webAppUrlInput.value = localStorage.getItem(STORAGE_KEYS.URL) || '';
+      settingsModal.classList.add('open');
+    }
+
+    document.getElementById('openSettingsBtn').addEventListener('click', openSettings);
+    document.getElementById('quickSetupBtn').addEventListener('click', openSettings);
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.remove('open'));
+    settingsModal.addEventListener('click', (e) => {
+      if (e.target === settingsModal) settingsModal.classList.remove('open');
+    });
+
+    document.getElementById('saveUrlBtn').addEventListener('click', () => {
+      const url = webAppUrlInput.value.trim();
+      localStorage.setItem(STORAGE_KEYS.URL, url);
+      updateConnectionStatus();
+      settingsModal.classList.remove('open');
+      showToast('บันทึก URL เรียบร้อย');
+    });
+
+    document.getElementById('copyCodeGsBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(CODE_GS_SOURCE);
+        showToast('คัดลอก Code.gs แล้ว');
+      } catch {
+        showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกจากด้านล่าง');
+      }
+    });
+
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+      if (confirm('ต้องการล้างประวัติในเครื่องทั้งหมดหรือไม่?')) {
+        localStorage.removeItem(STORAGE_KEYS.HISTORY);
+        renderHistory();
+        showToast('ล้างประวัติแล้ว');
+      }
+    });
+
+    // Init
+    codeGsPreview.textContent = CODE_GS_SOURCE;
+    initDateTime();
+    updateConnectionStatus();
+    loadSuggestions();
+    renderHistory();
+  </script>
+</body>
+</html>
