@@ -542,6 +542,8 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    const DEFAULT_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbx-Tb2pDaUPaDfD2BoMTd5SLyGIeZ7JqyjLOXc12zzEFEgNzUl1AteFwEJvqCJ2X-ac/exec';
+
     const STORAGE_KEYS = {
       URL: 'pea_fleet_webapp_url',
       HISTORY: 'pea_fleet_history',
@@ -638,8 +640,12 @@
       timeInput.value = `${hh}:${min}`;
     }
 
+    function getWebAppUrl() {
+      return localStorage.getItem(STORAGE_KEYS.URL) || DEFAULT_WEB_APP_URL;
+    }
+
     function updateConnectionStatus() {
-      const url = localStorage.getItem(STORAGE_KEYS.URL) || '';
+      const url = getWebAppUrl();
       if (url.startsWith('https://script.google.com/')) {
         statusDot.classList.add('ok');
         statusText.textContent = 'เชื่อมต่อ Google Sheets พร้อมใช้งาน';
@@ -761,7 +767,7 @@
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<span>⏳ กำลังบันทึก...</span>';
 
-      const webAppUrl = localStorage.getItem(STORAGE_KEYS.URL) || '';
+      const webAppUrl = getWebAppUrl();
       let synced = false;
 
       if (webAppUrl) {
@@ -803,7 +809,7 @@
 
     // Settings Modal
     function openSettings() {
-      webAppUrlInput.value = localStorage.getItem(STORAGE_KEYS.URL) || '';
+      webAppUrlInput.value = getWebAppUrl();
       settingsModal.classList.add('open');
     }
 
